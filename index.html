@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ฝึกเลขสนุก">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#6F5CE0">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%238E7CFF'/%3E%3Ctext x='50' y='62' font-size='55' text-anchor='middle'%3E%F0%9F%A7%AE%3C/text%3E%3C/svg%3E">
+<title>ห้องฝึกเลขสนุก! 🧮</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Chonburi&family=Mitr:wght@400;500;600;700&display=swap');
+
+:root{
+  --sky-top:#5EC6FF;
+  --sky-bottom:#CDEEFF;
+  --grass:#7ED957;
+  --grass-dark:#5FB942;
+  --sun:#FFD93D;
+  --coral:#FF6F61;
+  --coral-dark:#E2554A;
+  --grape:#8E7CFF;
+  --grape-dark:#6F5CE0;
+  --cream:#FFFDF7;
+  --ink:#2D2A4A;
+  --ink-soft:#6A6688;
+  --gold:#FFC93C;
+  --leaf:#4CAF50;
+  --green-ok:#3DBA6E;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;height:100%;}
+body{
+  font-family:'Mitr',sans-serif;
+  color:var(--ink);
+  overflow:hidden;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+}
+
+#app{
+  position:relative;
+  width:100%;
+  height:100vh;
+  height:100dvh;
+  overflow:hidden;
+  background:linear-gradient(to bottom, var(--sky-top) 0%, var(--sky-bottom) 55%, var(--grass) 56%, var(--grass-dark) 100%);
+}
+
+/* --- ambient sky decoration --- */
+.sun{
+  position:absolute; top:4%; right:8%;
+  width:90px; height:90px; border-radius:50%;
+  background:radial-gradient(circle at 35% 35%, #FFEE9C, var(--sun) 70%);
+  box-shadow:0 0 50px 12px rgba(255,217,61,.55);
+  animation:sun-pulse 4s ease-in-out infinite;
+}
+@keyframes sun-pulse{ 0%,100%{transform:scale(1);} 50%{transform:scale(1.06);} }
+
+.cloud{
+  position:absolute;
+  background:#fff;
+  border-radius:50px;
+  opacity:.9;
+  filter:drop-shadow(0 4px 0 rgba(0,0,0,.03));
+}
+.cloud::before, .cloud::after{
+  content:"";
+  position:absolute;
+  background:#fff;
+  border-radius:50%;
+}
+.cloud-a{ top:8%; left:-220px; width:130px; height:40px; animation:drift 38s linear infinite; }
+.cloud-a::before{ width:60px; height:60px; top:-30px; left:15px; }
+.cloud-a::after{ width:45px; height:45px; top:-22px; left:65px; }
+.cloud-b{ top:18%; left:-260px; width:100px; height:32px; animation:drift 50s linear infinite; animation-delay:-12s; }
+.cloud-b::before{ width:48px; height:48px; top:-24px; left:10px; }
+.cloud-b::after{ width:36px; height:36px; top:-16px; left:52px; }
+.cloud-c{ top:5%; left:-180px; width:80px; height:26px; animation:drift 44s linear infinite; animation-delay:-26s; }
+.cloud-c::before{ width:38px; height:38px; top:-18px; left:8px; }
+.cloud-c::after{ width:28px; height:28px; top:-12px; left:42px; }
+@keyframes drift{ to{ transform:translateX(160vw); } }
+
+.hill{
+  position:absolute; bottom:-2%; border-radius:50%;
+  background:var(--grass-dark); opacity:.55;
+}
+.hill-a{ width:340px; height:340px; left:-90px; bottom:-2%; }
+.hill-b{ width:260px; height:260px; right:-60px; bottom:-4%; }
+
+.flower{ position:absolute; bottom:1.5%; font-size:22px; animation:sway 3.2s ease-in-out infinite; }
+@keyframes sway{ 0%,100%{transform:rotate(-6deg);} 50%{transform:rotate(6deg);} }
+
+@media (prefers-reduced-motion: reduce){
+  .cloud, .sun, .flower, .bounce, .mascot-idle, .pop-in, .shake, .fly-coin{ animation:none !important; }
+}
+
+/* --- layout scenes --- */
+.scene{
+  position:absolute; inset:0;
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  opacity:0;
+  transform:translateY(14px);
+  transition:opacity .35s ease, transform .35s ease;
+  padding:18px;
+  overflow-y:auto;
+}
+.scene.active{ display:flex; opacity:1; transform:translateY(0); }
+
+/* --- topbar (game only) --- */
+.topbar{
+  display:none;
+  position:absolute; top:0; left:0; right:0;
+  padding:10px 14px;
+  align-items:center;
+  gap:10px;
+  z-index:5;
+  flex-wrap:wrap;
+}
+body[data-scene="game"] .topbar{ display:flex; }
+
+.tb-pill{
+  background:rgba(255,253,247,.92);
+  border-radius:999px;
+  padding:6px 14px;
+  font-weight:600;
+  font-size:14px;
+  color:var(--ink);
+  display:flex; align-items:center; gap:6px;
+  box-shadow:0 3px 0 rgba(0,0,0,.08);
+  white-space:nowrap;
+}
+.tb-back{
+  background:var(--cream); border:none; border-radius:999px;
+  padding:8px 14px; font-family:'Mitr'; font-weight:600; font-size:14px;
+  cursor:pointer; box-shadow:0 3px 0 rgba(0,0,0,.08); color:var(--ink);
+}
+.tb-spacer{ flex:1; }
+.tb-mute{
+  width:38px; height:38px; border-radius:50%; border:none;
+  background:var(--cream); font-size:18px; cursor:pointer;
+  box-shadow:0 3px 0 rgba(0,0,0,.08); display:flex; align-items:center; justify-content:center;
+}
+.tb-dots{
+  display:flex; gap:4px; background:rgba(255,253,247,.92); padding:7px 10px; border-radius:999px;
+  box-shadow:0 3px 0 rgba(0,0,0,.08);
+}
+.tb-dot{ width:9px; height:9px; border-radius:50%; background:#E3E0F5; transition:background .2s,transform .2s; }
+.tb-dot.done{ background:var(--green-ok); transform:scale(1.15); }
+.tb-dot.now{ background:var(--coral); }
+
+/* --- home scene --- */
+.home-wrap{ max-width:560px; width:100%; text-align:center; padding-top:18px; }
+.title{
+  font-family:'Chonburi', serif;
+  font-size:clamp(30px,7vw,48px);
+  color:var(--grape-dark);
+  text-shadow:3px 3px 0 rgba(255,255,255,.7);
+  margin:6px 0 4px;
+  animation:pop-in .5s ease;
+}
+.subtitle{
+  font-size:clamp(14px,3vw,17px);
+  color:var(--ink-soft);
+  margin:0 0 22px;
+  font-weight:500;
+}
+@keyframes pop-in{ 0%{transform:scale(.6);opacity:0;} 70%{transform:scale(1.05);} 100%{transform:scale(1);opacity:1;} }
+
+.section-label{
+  font-weight:700; font-size:15px; color:var(--ink); margin:18px 0 10px;
+  display:flex; align-items:center; justify-content:center; gap:6px;
+}
+
+.choice-row{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+
+.mascot-btn{
+  background:var(--cream); border:3px solid transparent; border-radius:18px;
+  padding:10px 14px; cursor:pointer; font-family:'Mitr'; font-weight:600;
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  box-shadow:0 4px 0 rgba(0,0,0,.08); transition:transform .15s, border-color .15s;
+  min-width:78px; font-size:12px; color:var(--ink-soft);
+}
+.mascot-btn .em{ font-size:34px; }
+.mascot-btn:hover{ transform:translateY(-3px); }
+.mascot-btn.active{ border-color:var(--grape); color:var(--grape-dark); transform:translateY(-3px) scale(1.04); }
+
+.chip{
+  background:var(--cream); border:3px solid transparent; border-radius:999px;
+  padding:10px 18px; cursor:pointer; font-family:'Mitr'; font-weight:600; font-size:14px;
+  color:var(--ink-soft); box-shadow:0 4px 0 rgba(0,0,0,.08); transition:transform .15s,border-color .15s,color .15s;
+}
+.chip:hover{ transform:translateY(-2px); }
+.chip.active{ border-color:var(--coral); color:var(--coral-dark); background:#FFF3F1; }
+
+.start-btn{
+  margin-top:26px;
+  background:linear-gradient(180deg, var(--coral), var(--coral-dark));
+  color:#fff; border:none; border-radius:999px;
+  font-family:'Chonburi'; font-size:clamp(18px,4vw,22px);
+  padding:16px 46px; cursor:pointer;
+  box-shadow:0 6px 0 #B8413A;
+  transition:transform .15s, box-shadow .15s;
+}
+.start-btn:hover{ transform:translateY(-2px); }
+.start-btn:active{ transform:translateY(3px); box-shadow:0 2px 0 #B8413A; }
+
+.home-foot{ margin-top:16px; font-size:12.5px; color:var(--ink-soft); }
+
+/* --- game scene --- */
+.game-wrap{ width:100%; max-width:520px; display:flex; flex-direction:column; align-items:center; padding-top:70px; flex:1; }
+
+.stage{
+  position:relative;
+  display:flex; flex-direction:column; align-items:center;
+  margin-bottom:10px;
+}
+.mascot-idle{
+  font-size:clamp(54px,12vw,76px);
+  animation:bounce-idle 2.2s ease-in-out infinite;
+  filter:drop-shadow(0 6px 4px rgba(0,0,0,.15));
+}
+@keyframes bounce-idle{ 0%,100%{transform:translateY(0) rotate(0deg);} 50%{transform:translateY(-8px) rotate(-3deg);} }
+.mascot-idle.happy{ animation:happy-jump .6s ease; }
+@keyframes happy-jump{ 0%{transform:translateY(0) rotate(0);} 30%{transform:translateY(-26px) rotate(8deg);} 60%{transform:translateY(2px) rotate(-6deg);} 100%{transform:translateY(0) rotate(0);} }
+.mascot-idle.sad{ animation:wobble .5s ease; }
+@keyframes wobble{ 0%,100%{transform:rotate(0);} 25%{transform:rotate(-8deg);} 75%{transform:rotate(8deg);} }
+
+.bubble{
+  background:var(--cream); border-radius:22px; padding:14px 22px;
+  box-shadow:0 5px 0 rgba(0,0,0,.08);
+  position:relative; margin-top:6px;
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  min-width:230px;
+}
+.bubble::before{
+  content:""; position:absolute; top:-12px; left:50%; transform:translateX(-50%);
+  border-left:10px solid transparent; border-right:10px solid transparent;
+  border-bottom:14px solid var(--cream);
+}
+.equation{
+  font-family:'Chonburi'; font-size:clamp(30px,8vw,42px); color:var(--grape-dark);
+  display:flex; align-items:center; gap:10px; letter-spacing:1px;
+}
+.equation .op{ color:var(--coral); }
+.equation .q{ color:var(--ink-soft); }
+
+.icon-row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:center; max-width:280px; }
+.icon-group{ display:flex; gap:2px; flex-wrap:wrap; max-width:120px; justify-content:center; }
+.icon-row .fruit{ font-size:18px; }
+.icon-row .op-mini{ font-size:18px; color:var(--coral); font-weight:700; }
+
+.answer-box{
+  margin-top:14px;
+  background:#fff; border:3px solid #E3E0F5; border-radius:16px;
+  min-width:130px; min-height:54px;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Chonburi'; font-size:30px; color:var(--grape-dark);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.04);
+}
+.answer-box.placeholder{ color:#C9C5E6; }
+.answer-box.shake{ animation:shake .4s; border-color:var(--coral); }
+@keyframes shake{ 0%,100%{transform:translateX(0);} 20%{transform:translateX(-9px);} 40%{transform:translateX(9px);} 60%{transform:translateX(-6px);} 80%{transform:translateX(6px);} }
+
+.feedback-toast{
+  position:absolute; top:-6px; left:50%; transform:translate(-50%,-14px);
+  padding:8px 18px; border-radius:999px; font-weight:700; font-size:14px;
+  opacity:0; transition:opacity .25s, transform .25s; pointer-events:none; white-space:nowrap;
+}
+.feedback-toast.show{ opacity:1; transform:translate(-50%,-34px); }
+.feedback-toast.ok{ background:#E5F8EC; color:var(--green-ok); }
+.feedback-toast.bad{ background:#FFEDE9; color:var(--coral-dark); }
+
+.q-progress{ font-weight:700; font-size:13px; color:var(--ink-soft); margin-bottom:2px; }
+.timer-wrap{ display:flex; align-items:center; gap:8px; width:100%; margin-bottom:4px; }
+.timer-track{ flex:1; height:10px; background:#E3E0F5; border-radius:999px; overflow:hidden; }
+.timer-fill{ height:100%; width:100%; background:var(--green-ok); border-radius:999px; transition:width .1s linear, background-color .3s; }
+.timer-num{ font-weight:700; font-size:13px; color:var(--ink-soft); min-width:24px; text-align:right; }
+
+.keypad{
+  display:grid; grid-template-columns:repeat(3,1fr); gap:10px;
+  width:100%; max-width:280px; margin-top:16px;
+}
+.key{
+  background:var(--cream); border:none; border-radius:16px;
+  font-family:'Mitr'; font-weight:700; font-size:22px; color:var(--ink);
+  padding:16px 0; cursor:pointer; box-shadow:0 4px 0 rgba(0,0,0,.1);
+  transition:transform .1s;
+}
+.key:active{ transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.1); }
+.key.wide{ grid-column:span 1; }
+.key.clear{ background:#FFE4DF; color:var(--coral-dark); font-size:18px; }
+.key.enter{ background:var(--green-ok); color:#fff; font-size:24px; }
+
+/* --- result scene --- */
+.result-wrap{ max-width:480px; width:100%; text-align:center; padding-top:40px; }
+.stars{ display:flex; justify-content:center; gap:10px; margin:14px 0 6px; }
+.star{ font-size:48px; filter:drop-shadow(0 3px 2px rgba(0,0,0,.12)); opacity:.25; transform:scale(.4); transition:opacity .3s, transform .3s; }
+.star.lit{ opacity:1; transform:scale(1); animation:star-pop .5s ease; }
+@keyframes star-pop{ 0%{transform:scale(.3) rotate(-20deg);} 60%{transform:scale(1.25) rotate(8deg);} 100%{transform:scale(1) rotate(0);} }
+
+.result-msg{ font-family:'Chonburi'; font-size:clamp(20px,5vw,26px); color:var(--grape-dark); margin:10px 0 16px; }
+.stat-card{
+  background:var(--cream); border-radius:18px; padding:16px 20px; margin:0 auto 18px;
+  box-shadow:0 4px 0 rgba(0,0,0,.08); display:flex; flex-direction:column; gap:8px; max-width:280px;
+  font-weight:600; font-size:15px;
+}
+.stat-row{ display:flex; justify-content:space-between; }
+.result-btns{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+.btn-secondary{
+  background:var(--cream); color:var(--grape-dark); border:none; border-radius:999px;
+  font-family:'Mitr'; font-weight:700; font-size:15px; padding:13px 24px; cursor:pointer;
+  box-shadow:0 4px 0 rgba(0,0,0,.08);
+}
+.btn-primary{
+  background:linear-gradient(180deg, var(--grape), var(--grape-dark));
+  color:#fff; border:none; border-radius:999px;
+  font-family:'Mitr'; font-weight:700; font-size:15px; padding:13px 24px; cursor:pointer;
+  box-shadow:0 4px 0 #5040A8;
+}
+
+/* --- confetti layer --- */
+#confettiLayer{ position:fixed; inset:0; pointer-events:none; z-index:50; overflow:hidden; }
+.confetti-piece{ position:absolute; top:-20px; width:8px; height:14px; border-radius:2px; animation:confetti-fall linear forwards; }
+@keyframes confetti-fall{ to{ transform:translateY(110vh) rotate(540deg); opacity:0; } }
+
+/* focus visibility */
+button:focus-visible{ outline:3px solid var(--grape); outline-offset:2px; }
+
+@media (max-width:380px){
+  .keypad{ max-width:240px; }
+  .key{ padding:13px 0; font-size:19px; }
+}
+</style>
+</head>
+<body data-scene="home">
+
+<div id="confettiLayer"></div>
+
+<div id="app">
+  <div class="sun"></div>
+  <div class="cloud cloud-a"></div>
+  <div class="cloud cloud-b"></div>
+  <div class="cloud cloud-c"></div>
+  <div class="hill hill-a"></div>
+  <div class="hill hill-b"></div>
+  <div class="flower" style="left:8%;">🌼</div>
+  <div class="flower" style="left:22%; animation-delay:.4s;">🌸</div>
+  <div class="flower" style="left:78%; animation-delay:.8s;">🌻</div>
+  <div class="flower" style="left:90%; animation-delay:1.2s;">🌼</div>
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <button class="tb-back" id="btnBack">⟵ กลับ</button>
+    <div class="tb-pill" id="tbMascot">🐵 ลิงน้อย</div>
+    <div class="tb-pill">⭐ <span id="tbScore">0</span></div>
+    <div class="tb-pill">🔥 <span id="tbStreak">0</span></div>
+    <div class="tb-pill" id="tbMode" style="display:none;">⏱ ท้าทาย</div>
+    <div class="tb-spacer"></div>
+    <div class="tb-dots" id="tbDots"></div>
+    <button class="tb-mute" id="btnMute" aria-label="ปิดเสียง">🔊</button>
+  </div>
+
+  <!-- HOME SCENE -->
+  <main class="scene active" id="scene-home">
+    <div class="home-wrap">
+      <div class="title">ห้องฝึกเลขสนุก! 🧮</div>
+      <p class="subtitle">บวกลบเก่งได้ ถ้าฝึกทุกวันกับเพื่อนตัวน้อย 🌈</p>
+
+      <div class="section-label">🐾 เลือกเพื่อนคู่ใจ</div>
+      <div class="choice-row" id="mascotChoices">
+        <button class="mascot-btn active" data-mascot="0"><span class="em">🐵</span>ลิงน้อย</button>
+        <button class="mascot-btn" data-mascot="1"><span class="em">🐰</span>กระต่าย</button>
+        <button class="mascot-btn" data-mascot="2"><span class="em">🐱</span>แมวเหมียว</button>
+        <button class="mascot-btn" data-mascot="3"><span class="em">🐶</span>หมาน้อย</button>
+      </div>
+
+      <div class="section-label">🎯 อยากฝึกแบบไหน</div>
+      <div class="choice-row" id="opChoices">
+        <button class="chip active" data-op="add">➕ บวก</button>
+        <button class="chip" data-op="sub">➖ ลบ</button>
+        <button class="chip" data-op="mix">🔀 ผสม</button>
+      </div>
+
+      <div class="section-label">📈 เลือกระดับความยาก</div>
+      <div class="choice-row" id="diffChoices">
+        <button class="chip active" data-diff="easy">ง่าย (1-10)</button>
+        <button class="chip" data-diff="med">กลาง (1-20)</button>
+        <button class="chip" data-diff="hard">ยาก (1-50)</button>
+      </div>
+
+      <div class="section-label">🎮 โหมดเล่น</div>
+      <div class="choice-row" id="modeChoices">
+        <button class="chip active" data-mode="relaxed">🌿 ผ่อนคลาย</button>
+        <button class="chip" data-mode="challenge">⏱ ท้าทาย (จับเวลา)</button>
+      </div>
+
+      <div class="section-label">📝 จำนวนข้อ</div>
+      <div class="choice-row" id="lenChoices">
+        <button class="chip active" data-len="10">10 ข้อ</button>
+        <button class="chip" data-len="20">20 ข้อ</button>
+        <button class="chip" data-len="30">30 ข้อ</button>
+        <button class="chip" data-len="40">40 ข้อ</button>
+        <button class="chip" data-len="50">50 ข้อ</button>
+      </div>
+
+      <button class="start-btn" id="btnStart">เริ่มฝึกเลย! 🚀</button>
+      <p class="home-foot">เลือกจำนวนข้อได้เอง พร้อมเสียงเชียร์และดาวรางวัล ⭐ • โหมดท้าทายมีเวลาจำกัดต่อข้อ</p>
+    </div>
+  </main>
+
+  <!-- GAME SCENE -->
+  <main class="scene" id="scene-game">
+    <div class="game-wrap">
+      <div class="stage">
+        <div class="mascot-idle" id="mascotEmoji">🐵</div>
+        <div class="bubble">
+          <div class="q-progress" id="qProgress">ข้อที่ 1 จาก 10</div>
+          <div class="timer-wrap" id="timerWrap" style="display:none;">
+            <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+            <div class="timer-num" id="timerNum">10</div>
+          </div>
+          <div class="feedback-toast" id="feedbackToast"></div>
+          <div class="equation" id="equationText"></div>
+          <div class="icon-row" id="iconRow"></div>
+        </div>
+        <div class="answer-box placeholder" id="answerBox">?</div>
+      </div>
+
+      <div class="keypad" id="keypad">
+        <button class="key" data-d="1">1</button>
+        <button class="key" data-d="2">2</button>
+        <button class="key" data-d="3">3</button>
+        <button class="key" data-d="4">4</button>
+        <button class="key" data-d="5">5</button>
+        <button class="key" data-d="6">6</button>
+        <button class="key" data-d="7">7</button>
+        <button class="key" data-d="8">8</button>
+        <button class="key" data-d="9">9</button>
+        <button class="key clear" id="btnClear">⌫ ลบ</button>
+        <button class="key" data-d="0">0</button>
+        <button class="key enter" id="btnEnter">✓</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- RESULT SCENE -->
+  <main class="scene" id="scene-result">
+    <div class="result-wrap">
+      <div class="title" style="font-size:clamp(24px,6vw,34px);">จบรอบฝึกแล้ว! 🎉</div>
+      <div class="stars">
+        <span class="star" id="star1">⭐</span>
+        <span class="star" id="star2">⭐</span>
+        <span class="star" id="star3">⭐</span>
+      </div>
+      <div class="result-msg" id="resultMsg"></div>
+      <div class="stat-card">
+        <div class="stat-row"><span>ตอบถูก</span><span id="statCorrect">0 / 10</span></div>
+        <div class="stat-row"><span>ต่อเนื่องสูงสุด</span><span id="statStreak">0 ครั้ง</span></div>
+        <div class="stat-row"><span>คะแนนรวม</span><span id="statScore">0</span></div>
+        <div class="stat-row"><span>เวลารวม</span><span id="statTotalTime">0:00</span></div>
+        <div class="stat-row"><span>เฉลี่ยต่อข้อ</span><span id="statAvgTime">0.0 วิ</span></div>
+        <div class="stat-row"><span>ตอบเร็วที่สุด</span><span id="statFastTime">0.0 วิ ⚡</span></div>
+      </div>
+      <div class="result-btns">
+        <button class="btn-primary" id="btnReplay">เล่นอีกครั้ง 🔁</button>
+        <button class="btn-secondary" id="btnHome">เปลี่ยนระดับ 🏠</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- data ---------------- */
+  var MASCOTS = [
+    {emoji:'🐵', name:'ลิงน้อย'},
+    {emoji:'🐰', name:'กระต่าย'},
+    {emoji:'🐱', name:'แมวเหมียว'},
+    {emoji:'🐶', name:'หมาน้อย'}
+  ];
+  var DIFF_MAX = {easy:10, med:20, hard:50};
+  var TIME_LIMITS = {easy:12, med:15, hard:18};
+  var DEFAULT_ROUND_LEN = 10;
+
+  var OK_PHRASES  = ['เก่งมาก! 🎉','ใช่เลย! 👍','สุดยอด! ⭐','ถูกต้องนะ! 😄'];
+  var BAD_PHRASES = ['ลองอีกครั้งนะ 💪','เกือบแล้ว ลองดูใหม่ 🤔','ไม่เป็นไร ลองอีกที! 🌟'];
+  var TIME_UP_PHRASE = 'หมดเวลา! ⏰';
+
+  /* ---------------- state ---------------- */
+  var state = {
+    mascotIdx:0, op:'add', diff:'easy', timedMode:false, roundLen:DEFAULT_ROUND_LEN,
+    qIndex:0, score:0, streak:0, bestStreak:0, correct:0,
+    attempts:0, buffer:'', problem:null, muted:false,
+    timerInterval:null, timeLimit:12, locked:false,
+    times:[], qStartTime:null
+  };
+
+  /* ---------------- helpers ---------------- */
+  function $(id){ return document.getElementById(id); }
+  function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  function formatTime(totalSeconds){
+    var s = Math.round(totalSeconds);
+    var m = Math.floor(s/60);
+    s = s%60;
+    return m+':' + (s<10?'0':'')+s;
+  }
+
+  function showScene(name){
+    document.querySelectorAll('.scene').forEach(function(s){ s.classList.remove('active'); });
+    $('scene-'+name).classList.add('active');
+    document.body.setAttribute('data-scene', name);
+  }
+
+  /* ---------------- audio ---------------- */
+  var audioCtx = null;
+  function ensureAudio(){
+    if(!audioCtx){
+      try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ audioCtx = null; }
+    }
+  }
+  function beep(freq, duration, type, vol){
+    if(state.muted || !audioCtx) return;
+    duration = duration||0.15; type = type||'sine'; vol = vol||0.16;
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime+duration);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime+duration+0.02);
+  }
+  function playClick(){ beep(520,0.05,'square',0.07); }
+  function playCorrect(){ beep(880,0.12,'sine',0.16); setTimeout(function(){ beep(1175,0.16,'sine',0.16); },90); }
+  function playWrong(){ beep(220,0.2,'sawtooth',0.1); }
+  function playWin(){ beep(660,0.13,'sine',0.16); setTimeout(function(){ beep(880,0.13,'sine',0.16); },130); setTimeout(function(){ beep(1320,0.22,'sine',0.16); },260); }
+
+  /* ---------------- confetti ---------------- */
+  function burstConfetti(count){
+    count = count||26;
+    var layer = $('confettiLayer');
+    var colors = ['#FF6F61','#FFD93D','#8E7CFF','#7ED957','#5EC6FF'];
+    for(var i=0;i<count;i++){
+      (function(){
+        var c = document.createElement('span');
+        c.className = 'confetti-piece';
+        c.style.left = (Math.random()*100)+'%';
+        c.style.background = colors[Math.floor(Math.random()*colors.length)];
+        c.style.animationDuration = (0.9+Math.random()*0.9)+'s';
+        c.style.top = (-20-Math.random()*40)+'px';
+        layer.appendChild(c);
+        setTimeout(function(){ if(c.parentNode) c.parentNode.removeChild(c); }, 2200);
+      })();
+    }
+  }
+
+  /* ---------------- problem generation ---------------- */
+  function generateProblem(){
+    var max = DIFF_MAX[state.diff];
+    var op = state.op;
+    if(op === 'mix') op = Math.random()<0.5 ? 'add' : 'sub';
+    var a,b,answer;
+    if(op === 'add'){
+      a = randInt(1,max); b = randInt(1,max); answer = a+b;
+    } else {
+      a = randInt(2,max); b = randInt(1,a); answer = a-b;
+    }
+    return {a:a, b:b, op:op, answer:answer};
+  }
+
+  /* ---------------- rendering: home ---------------- */
+  function bindHome(){
+    document.querySelectorAll('#mascotChoices .mascot-btn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        document.querySelectorAll('#mascotChoices .mascot-btn').forEach(function(b){ b.classList.remove('active'); });
+        btn.classList.add('active');
+        state.mascotIdx = parseInt(btn.getAttribute('data-mascot'),10);
+        playClick();
+      });
+    });
+    document.querySelectorAll('#opChoices .chip').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        document.querySelectorAll('#opChoices .chip').forEach(function(b){ b.classList.remove('active'); });
+        btn.classList.add('active');
+        state.op = btn.getAttribute('data-op');
+        playClick();
+      });
+    });
+    document.querySelectorAll('#diffChoices .chip').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        document.querySelectorAll('#diffChoices .chip').forEach(function(b){ b.classList.remove('active'); });
+        btn.classList.add('active');
+        state.diff = btn.getAttribute('data-diff');
+        playClick();
+      });
+    });
+    document.querySelectorAll('#modeChoices .chip').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        document.querySelectorAll('#modeChoices .chip').forEach(function(b){ b.classList.remove('active'); });
+        btn.classList.add('active');
+        state.timedMode = btn.getAttribute('data-mode') === 'challenge';
+        playClick();
+      });
+    });
+    document.querySelectorAll('#lenChoices .chip').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        document.querySelectorAll('#lenChoices .chip').forEach(function(b){ b.classList.remove('active'); });
+        btn.classList.add('active');
+        state.roundLen = parseInt(btn.getAttribute('data-len'),10);
+        playClick();
+      });
+    });
+    $('btnStart').addEventListener('click', function(){
+      ensureAudio();
+      playClick();
+      startRound();
+    });
+  }
+
+  /* ---------------- round lifecycle ---------------- */
+  function startRound(){
+    clearTimer();
+    state.qIndex = 0; state.score = 0; state.streak = 0; state.bestStreak = 0; state.correct = 0;
+    state.times = []; state.qStartTime = null;
+    state.timeLimit = TIME_LIMITS[state.diff];
+    buildDots();
+    var m = MASCOTS[state.mascotIdx];
+    $('tbMascot').textContent = m.emoji+' '+m.name;
+    $('mascotEmoji').textContent = m.emoji;
+    $('mascotEmoji').className = 'mascot-idle';
+    $('tbMode').style.display = state.timedMode ? 'flex' : 'none';
+    $('timerWrap').style.display = state.timedMode ? 'flex' : 'none';
+    $('tbDots').style.display = state.roundLen > 20 ? 'none' : 'flex';
+    updateTopStats();
+    showScene('game');
+    nextQuestion();
+  }
+
+  function buildDots(){
+    var wrap = $('tbDots');
+    wrap.innerHTML = '';
+    for(var i=0;i<state.roundLen;i++){
+      var d = document.createElement('span');
+      d.className = 'tb-dot';
+      d.setAttribute('data-i', i);
+      wrap.appendChild(d);
+    }
+  }
+  function refreshDots(){
+    var dots = document.querySelectorAll('.tb-dot');
+    dots.forEach(function(d,i){
+      d.classList.remove('done','now');
+      if(i < state.qIndex) d.classList.add('done');
+      else if(i === state.qIndex) d.classList.add('now');
+    });
+  }
+
+  function updateTopStats(){
+    $('tbScore').textContent = state.score;
+    $('tbStreak').textContent = state.streak;
+  }
+
+  function nextQuestion(){
+    clearTimer();
+    state.locked = false;
+    if(state.qStartTime !== null){
+      state.times.push((Date.now()-state.qStartTime)/1000);
+    }
+    if(state.qIndex >= state.roundLen){ state.qStartTime = null; return endRound(); }
+    state.attempts = 0;
+    state.buffer = '';
+    state.problem = generateProblem();
+    refreshDots();
+    $('qProgress').textContent = 'ข้อที่ ' + (state.qIndex+1) + ' จาก ' + state.roundLen;
+    renderProblem();
+    renderAnswer();
+    hideFeedback();
+    state.qStartTime = Date.now();
+    if(state.timedMode) startTimer();
+  }
+
+  function clearTimer(){
+    if(state.timerInterval){ clearInterval(state.timerInterval); state.timerInterval = null; }
+  }
+  function startTimer(){
+    var limit = state.timeLimit;
+    var startedAt = Date.now();
+    renderTimerBar(1, limit);
+    state.timerInterval = setInterval(function(){
+      var remaining = limit - (Date.now()-startedAt)/1000;
+      if(remaining <= 0){
+        clearTimer();
+        renderTimerBar(0, limit);
+        handleTimeout();
+        return;
+      }
+      renderTimerBar(remaining/limit, remaining);
+    }, 100);
+  }
+  function renderTimerBar(frac, secondsLeft){
+    var fill = $('timerFill');
+    fill.style.width = Math.max(0, frac*100)+'%';
+    fill.style.background = frac > 0.5 ? 'var(--green-ok)' : frac > 0.22 ? 'var(--sun)' : 'var(--coral)';
+    $('timerNum').textContent = Math.ceil(Math.max(0,secondsLeft));
+  }
+  function handleTimeout(){
+    state.locked = true;
+    state.attempts = 2;
+    state.streak = 0;
+    updateTopStats();
+    showFeedback(false);
+    $('feedbackToast').textContent = TIME_UP_PHRASE;
+    bounceMascot('sad');
+    playWrong();
+    var box = $('answerBox');
+    box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+    setTimeout(function(){
+      state.buffer = String(state.problem.answer);
+      renderAnswer();
+    }, 400);
+    setTimeout(function(){ state.qIndex++; nextQuestion(); }, 1600);
+  }
+
+  function renderProblem(){
+    var p = state.problem;
+    var opSym = p.op === 'add' ? '+' : '−';
+    $('equationText').innerHTML =
+      p.a + ' <span class="op">'+opSym+'</span> ' + p.b + ' = <span class="q">?</span>';
+
+    var iconRow = $('iconRow');
+    iconRow.innerHTML = '';
+    if(state.diff === 'easy'){
+      var fruit = pick(['🍎','🍊','🍇','🍓','🍌']);
+      iconRow.appendChild(makeIconGroup(p.a, fruit));
+      var opMini = document.createElement('span');
+      opMini.className = 'op-mini';
+      opMini.textContent = opSym;
+      iconRow.appendChild(opMini);
+      iconRow.appendChild(makeIconGroup(p.b, fruit));
+    }
+  }
+  function makeIconGroup(n, fruit){
+    var g = document.createElement('div');
+    g.className = 'icon-group';
+    for(var i=0;i<n;i++){
+      var s = document.createElement('span');
+      s.className = 'fruit';
+      s.textContent = fruit;
+      g.appendChild(s);
+    }
+    return g;
+  }
+
+  function renderAnswer(){
+    var box = $('answerBox');
+    box.classList.remove('shake');
+    if(state.buffer === ''){
+      box.textContent = '?';
+      box.classList.add('placeholder');
+    } else {
+      box.textContent = state.buffer;
+      box.classList.remove('placeholder');
+    }
+  }
+
+  function showFeedback(ok){
+    var toast = $('feedbackToast');
+    toast.textContent = ok ? pick(OK_PHRASES) : pick(BAD_PHRASES);
+    toast.className = 'feedback-toast show ' + (ok ? 'ok' : 'bad');
+  }
+  function hideFeedback(){
+    var toast = $('feedbackToast');
+    toast.className = 'feedback-toast';
+  }
+
+  function bounceMascot(mood){
+    var el = $('mascotEmoji');
+    el.classList.remove('happy','sad');
+    void el.offsetWidth;
+    el.classList.add(mood);
+  }
+
+  function handleSubmit(){
+    if(state.locked) return;
+    if(state.buffer === ''){
+      var box = $('answerBox');
+      box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+      return;
+    }
+    clearTimer();
+    var typed = parseInt(state.buffer, 10);
+    state.attempts++;
+    if(typed === state.problem.answer){
+      state.locked = true;
+      state.correct++;
+      state.score += (state.attempts === 1 ? 10 : 5);
+      state.streak++;
+      if(state.streak > state.bestStreak) state.bestStreak = state.streak;
+      updateTopStats();
+      showFeedback(true);
+      bounceMascot('happy');
+      playCorrect();
+      burstConfetti(18);
+      setTimeout(function(){ state.qIndex++; nextQuestion(); }, 1100);
+    } else {
+      state.streak = 0;
+      updateTopStats();
+      showFeedback(false);
+      bounceMascot('sad');
+      playWrong();
+      var box = $('answerBox');
+      box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+      if(state.attempts >= 2){
+        state.locked = true;
+        setTimeout(function(){
+          state.buffer = String(state.problem.answer);
+          renderAnswer();
+        }, 500);
+        setTimeout(function(){ state.qIndex++; nextQuestion(); }, 1700);
+      } else {
+        setTimeout(function(){
+          state.buffer = '';
+          renderAnswer();
+          hideFeedback();
+        }, 700);
+      }
+    }
+  }
+
+  function endRound(){
+    var acc = state.correct / state.roundLen;
+    var stars = acc >= 0.9 ? 3 : acc >= 0.7 ? 2 : acc >= 0.5 ? 1 : 0;
+    $('statCorrect').textContent = state.correct + ' / ' + state.roundLen;
+    $('statStreak').textContent = state.bestStreak + ' ครั้ง';
+    $('statScore').textContent = state.score;
+
+    var n = state.times.length;
+    var totalTime = state.times.reduce(function(sum,t){ return sum+t; }, 0);
+    var avgTime = n ? totalTime/n : 0;
+    var fastTime = n ? Math.min.apply(Math, state.times) : 0;
+    $('statTotalTime').textContent = formatTime(totalTime);
+    $('statAvgTime').textContent = avgTime.toFixed(1)+' วิ';
+    $('statFastTime').textContent = fastTime.toFixed(1)+' วิ ⚡';
+
+    var msgs = [
+      'ฝึกอีกหน่อยนะ ทำได้แน่นอน! 💪',
+      'เก่งขึ้นเรื่อยๆแล้วนะ! 🙂',
+      'เยี่ยมมาก ใกล้เพอร์เฟกต์แล้ว! 🌟',
+      'สุดยอดไปเลย! เก่งที่สุด! 🏆'
+    ];
+    $('resultMsg').textContent = msgs[stars];
+
+    ['star1','star2','star3'].forEach(function(id,i){ $(id).classList.remove('lit'); });
+    showScene('result');
+    setTimeout(function(){
+      for(var i=0;i<stars;i++){
+        (function(i){ setTimeout(function(){ $('star'+(i+1)).classList.add('lit'); }, i*220); })(i);
+      }
+    }, 150);
+    if(stars >= 2){ setTimeout(function(){ burstConfetti(40); playWin(); }, 250); }
+    else { playWin(); }
+  }
+
+  /* ---------------- keypad ---------------- */
+  function bindKeypad(){
+    document.querySelectorAll('#keypad .key[data-d]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if(state.locked) return;
+        if(state.buffer.length < 3){
+          state.buffer += btn.getAttribute('data-d');
+          renderAnswer();
+          playClick();
+        }
+      });
+    });
+    $('btnClear').addEventListener('click', function(){
+      if(state.locked) return;
+      state.buffer = state.buffer.slice(0,-1);
+      renderAnswer();
+      playClick();
+    });
+    $('btnEnter').addEventListener('click', function(){
+      playClick();
+      handleSubmit();
+    });
+  }
+
+  /* ---------------- nav / misc ---------------- */
+  function bindNav(){
+    $('btnBack').addEventListener('click', function(){ clearTimer(); showScene('home'); });
+    $('btnHome').addEventListener('click', function(){ clearTimer(); showScene('home'); });
+    $('btnReplay').addEventListener('click', function(){ startRound(); });
+    $('btnMute').addEventListener('click', function(){
+      state.muted = !state.muted;
+      $('btnMute').textContent = state.muted ? '🔇' : '🔊';
+      if(!state.muted){ ensureAudio(); }
+    });
+    document.addEventListener('keydown', function(e){
+      if(document.body.getAttribute('data-scene') !== 'game') return;
+      if(state.locked) return;
+      if(e.key >= '0' && e.key <= '9'){
+        if(state.buffer.length < 3){ state.buffer += e.key; renderAnswer(); }
+      } else if(e.key === 'Backspace'){
+        state.buffer = state.buffer.slice(0,-1); renderAnswer();
+      } else if(e.key === 'Enter'){
+        handleSubmit();
+      }
+    });
+  }
+
+  /* ---------------- init ---------------- */
+  function init(){
+    bindHome();
+    bindKeypad();
+    bindNav();
+  }
+  init();
+})();
+</script>
+</body>
+</html>
